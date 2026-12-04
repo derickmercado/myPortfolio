@@ -261,10 +261,22 @@ main { overflow-x: clip; }
 /* ── sections ─────────────────────────────────────────── */
 .sec {
   max-width: var(--max); margin: 0 auto;
-  padding: clamp(56px, 8vw, 100px) var(--gut);
+  padding: clamp(44px, 6vw, 72px) var(--gut);
 }
-/* Section titles are spoken by the guide (see .guide); the real <h2>
-   stays in the markup as .sr-only for screen readers, SEO and nav. */
+/* Visible section title: a small accent kicker over the heading.
+   Its accessible name keeps the full original wording (the separators
+   are .sr-only). */
+.sec__title {
+  margin-bottom: clamp(20px, 3vw, 30px);
+  font-size: clamp(26px, 3.2vw, 38px); font-weight: 700; letter-spacing: -.03em;
+}
+.sec__kicker {
+  display: block; margin-bottom: 6px;
+  font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--accent);
+}
+.sec__name { display: inline-block; }
+.sec__name::first-letter { text-transform: uppercase; }
 
 /* shared hover lift: `translate` stays separate from the reveal `transform`,
    and the shadow is a pre-painted layer that only fades */
@@ -547,10 +559,10 @@ main { overflow-x: clip; }
   /* stagger the entrance, but keep the hover lift instant */
   transition-delay: calc(var(--d, 0) * 70ms), calc(var(--d, 0) * 70ms), 0s;
 }
-/* per-section entrances */
-.entry.reveal       { transform: translateX(-48px); }
-.proj.reveal        { transform: perspective(1000px) rotateX(16deg) translateY(60px) scale(.96); transform-origin: 50% 100%; }
-.skills__row.reveal { transform: translateX(56px); }
+/* per-section entrances (kept short, so nothing sits invisible for long) */
+.entry.reveal       { transform: translateX(-32px); }
+.proj.reveal        { transform: perspective(1000px) rotateX(10deg) translateY(36px) scale(.97); transform-origin: 50% 100%; }
+.skills__row.reveal { transform: translateX(32px); }
 .flash.reveal       { transform: translateY(40px) scale(.94); }
 .entry.reveal.is-in, .proj.reveal.is-in, .skills__row.reveal.is-in,
 .flash.reveal.is-in { transform: none; }
@@ -603,7 +615,7 @@ section[id] { scroll-margin-top: 72px; }
   .nav a { font-size: 17px; padding: 13px 2px; border-bottom: 1px solid var(--rule); }
   .nav a:last-child { border-bottom: 0; }
 
-  .sec { padding-top: 56px; padding-bottom: 56px; }
+  .sec { padding-top: 40px; padding-bottom: 40px; }
   .entry { grid-template-columns: 1fr; padding: 22px 20px; }
   .entry__date { order: -1; justify-self: start; }
   .proj { padding-left: 20px; padding-right: 20px; }

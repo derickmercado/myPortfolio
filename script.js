@@ -30,7 +30,7 @@
         e.target.classList.add('is-in');
         io.unobserve(e.target);
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    }, { threshold: 0, rootMargin: '0px 0px -4% 0px' });   // start as soon as an edge shows
 
     revealables.forEach(function (el) { io.observe(el); });
   } else {
@@ -140,22 +140,30 @@
     deck.addEventListener('pointercancel', function () { tracking = false; });
   })();
 
-  /* ── current section in the nav (no per-frame layout reads) ── */
+  /* ── current section in the nav ──────────────────────────
+     Section tops are cached in measure() (layout offsets, so the
+     contact card's scale transform can't skew them); each scroll
+     frame only compares numbers. The current section is the last one
+     whose top has passed 40% of the screen; at the very bottom of the
+     page it's always the last link (Contact), even if that section is
+     too short to reach the 40% line. */
   var links = qsa('.nav a[href^="#"]');
-  if (hasIO) {
-    var byTarget = new Map();
-    links.forEach(function (a) {
-      var id = a.getAttribute('href');
-      var t = id === '#top' ? document.querySelector('.hero') : document.querySelector(id);
-      if (t) byTarget.set(t, a);
+  var spyTargets = links.map(function (a) {
+    var id = a.getAttribute('href');
+    return id === '#top' ? document.querySelector('.hero') : document.querySelector(id);
+  });
+  var spyTops = [], spyCur = -1;
+  function spyMeasure() { spyTops = spyTargets.map(function (t) { return t ? absTop(t) : Infinity; }); }
+  function spyUpdate(y) {
+    var line = y + m.vh * .4, k = 0;
+    for (var i = 0; i < spyTops.length; i++) if (spyTops[i] <= line) k = i;
+    if (y >= m.max - 2) k = spyTops.length - 1;
+    if (k === spyCur) return;
+    spyCur = k;
+    links.forEach(function (a, i) {
+      a.classList.toggle('is-current', i === k);
+      if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
-    var spy = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        links.forEach(function (a) { a.classList.toggle('is-current', a === byTarget.get(e.target)); });
-      });
-    }, { rootMargin: '-35% 0px -60% 0px' });
-    byTarget.forEach(function (_, t) { spy.observe(t); });
   }
 
   /* ── scroll-linked motion ───────────────────────────────
@@ -185,6 +193,7 @@
     m.max = Math.max(1, d.scrollHeight - m.vh);
     if (hero) m.heroH = Math.max(1, hero.offsetHeight);
     if (contact) m.cTop = absTop(contact);
+    spyMeasure(); spyCur = -1;
     lastY = -1;
     frame();
   }
@@ -198,6 +207,7 @@
     lastY = y;
 
     if (bar) bar.style.transform = 'scaleX(' + (y / m.max).toFixed(4) + ')';
+    spyUpdate(y);
 
     var s = y > 8;
     if (s !== scrolled) { scrolled = s; topbar.classList.toggle('is-scrolled', s); }
@@ -234,6 +244,10 @@
   });
   window.addEventListener('load', measure);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+  // page height changes (images loading, cards rendered from data) move the section tops
+  if ('ResizeObserver' in window) new ResizeObserver(function () {
+    clearTimeout(rsz); rsz = setTimeout(measure, 120);
+  }).observe(document.body);
   measure();
 })();
 
