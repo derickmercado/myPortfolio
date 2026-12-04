@@ -62,7 +62,30 @@ window.PROJECTS = [
       'React screens backed by <b>139 test files</b>; deployed on Vercel + Railway.'
     ],
     stack: ['TypeScript', 'React', 'Node.js', 'PostgreSQL'],
-    image: null,   // e.g. { src: 'assets/projects/kpi-owner-billing.png', alt: 'Owner statement screen with monthly billing totals' }
+    image: { src: 'assets/projects/kpi-owner-billing.webp', alt: 'KPI Owner Performance and Billing quick guide: shortcuts to units, tenants, bookings, transactions and owner reports, with a daily routine checklist', position: '0% 0%' },
+    live: '',
+    github: '',
+    privateRepo: true
+  },
+  {
+    title: 'KusinaIQ',
+    subtitle: 'Restaurant management system',
+    client: 'Chimichanga by Jaime\'s, Baguio City',
+    bullets: [
+      '<b>Yield discrepancy tracking</b> — unit-count tracking with a manager/owner approval step.',
+      'Corrected the calculations on the <b>Profit &amp; Loss dashboard</b>.',
+      'Turned the kitchen\'s own notes — seasoning rates, gram conversions — into structured prompts the build could follow.'
+    ],
+    extra:
+      '<figure class="variance">' +
+        '<figcaption>What yield tracking catches</figcaption>' +
+        '<div class="variance__row"><span class="variance__k">Expected portions</span><span class="variance__v">120</span></div>' +
+        '<div class="variance__row"><span class="variance__k">Counted</span><span class="variance__v">113</span></div>' +
+        '<div class="variance__row variance__row--sum"><span class="variance__k">Variance</span><span class="variance__v variance__v--debit">(7)</span></div>' +
+        '<p class="variance__note">Flagged for approval before it reaches the P&amp;L.</p>' +
+      '</figure>',
+    stack: ['Inventory', 'Costing', 'Approvals'],
+    image: { src: 'assets/projects/kusinaiq.webp', alt: 'KusinaIQ dashboard: food cost, waste, a kitchen health score and a list of low-stock items to sort before service', position: '0% 0%' },
     live: '',
     github: '',
     privateRepo: true
@@ -95,29 +118,6 @@ window.PROJECTS = [
     ],
     stack: ['React', 'Laravel', 'MySQL'],
     image: null,   // e.g. { src: 'assets/projects/ongkoleyt.png', alt: '13th month pay summary for one branch' }
-    live: '',
-    github: '',
-    privateRepo: true
-  },
-  {
-    title: 'KusinaIQ',
-    subtitle: 'Restaurant management system',
-    client: 'Chimichanga by Jaime\'s, Baguio City',
-    bullets: [
-      '<b>Yield discrepancy tracking</b> — unit-count tracking with a manager/owner approval step.',
-      'Corrected the calculations on the <b>Profit &amp; Loss dashboard</b>.',
-      'Turned the kitchen\'s own notes — seasoning rates, gram conversions — into structured prompts the build could follow.'
-    ],
-    extra:
-      '<figure class="variance">' +
-        '<figcaption>What yield tracking catches</figcaption>' +
-        '<div class="variance__row"><span class="variance__k">Expected portions</span><span class="variance__v">120</span></div>' +
-        '<div class="variance__row"><span class="variance__k">Counted</span><span class="variance__v">113</span></div>' +
-        '<div class="variance__row variance__row--sum"><span class="variance__k">Variance</span><span class="variance__v variance__v--debit">(7)</span></div>' +
-        '<p class="variance__note">Flagged for approval before it reaches the P&amp;L.</p>' +
-      '</figure>',
-    stack: ['Inventory', 'Costing', 'Approvals'],
-    image: null,   // e.g. { src: 'assets/projects/kusinaiq.gif', alt: 'Recording a yield count and sending it for approval' }
     live: '',
     github: '',
     privateRepo: true
