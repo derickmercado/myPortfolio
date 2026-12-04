@@ -31,7 +31,7 @@
 
   // the card he hovers above in each section (same order as the sections)
   var PERCH = ['.hero__actions .btn:last-child', '.entries > .entry', '.projects > .proj',
-               '.skills > .skills__row', '.flash', '.contact'];
+               '.skills > .skills__row', '.record', '.contact'];
 
   function store(get, val) {
     try {
@@ -454,7 +454,7 @@
   measure();
   if (!hidden) start();
 
-  // re-measure when the layout changes (fonts, images, resize, the flash deck
+  // re-measure when the layout changes (fonts, images, resize, cards
   // changing height); he then glides to wherever his spot moved
   var mt;
   function remeasure() {

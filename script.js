@@ -57,7 +57,7 @@
   })();
 
   /* ── stagger siblings so lists cascade in ───────────── */
-  ['.entries', '.projects', '.skills'].forEach(function (sel) {
+  ['.entries', '.projects', '.skills', '.record'].forEach(function (sel) {
     qsa(sel).forEach(function (list) {
       qsa(':scope > .reveal', list).forEach(function (el, i) { el.dataset.d = i * 1.5; });
     });
@@ -111,81 +111,6 @@
     });
     window.matchMedia('(min-width: 721px)').addEventListener('change', function (e) { if (e.matches) setMenu(false); });
   }
-
-  /* ── flash card deck: Education · Awards · Certifications · Training ── */
-  (function () {
-    var flash = document.querySelector('.flash');
-    var deck  = flash && flash.querySelector('.flash__deck');
-    if (!deck) return;
-    var cards = qsa('.flash__card', deck);
-    var tabs  = qsa('.flash__tab', flash);
-    var dots  = qsa('.flash__dots i', flash);
-    var num   = document.getElementById('flash-n');
-    var cur = 0, busy = false;
-
-    function show(next, dir) {
-      if (next === cur || busy) return;
-      var from = cards[cur], to = cards[next];
-      dir = dir || (next > cur ? 1 : -1);
-
-      to.hidden = false;
-      to.classList.add('is-active');
-      from.classList.remove('is-active');
-
-      if (reduced) {
-        from.hidden = true;
-      } else {
-        busy = true;
-        deck.style.height = from.offsetHeight + 'px';           // freeze at the old card's height…
-        from.classList.add(dir > 0 ? 'is-out-next' : 'is-out-prev');
-        to.classList.add(dir > 0 ? 'is-in-next' : 'is-in-prev');
-        requestAnimationFrame(function () {
-          deck.style.height = to.offsetHeight + 'px';           // …then ease to the new one
-        });
-        setTimeout(function () {
-          from.hidden = true;
-          from.classList.remove('is-out-next', 'is-out-prev');
-          to.classList.remove('is-in-next', 'is-in-prev');
-          deck.style.height = '';
-          busy = false;
-        }, 560);
-      }
-
-      cur = next;
-      tabs.forEach(function (t, i) {
-        t.setAttribute('aria-selected', i === cur ? 'true' : 'false');
-        t.tabIndex = i === cur ? 0 : -1;
-      });
-      dots.forEach(function (d, i) { d.classList.toggle('is-on', i === cur); });
-      if (num) num.textContent = cur + 1;
-    }
-
-    function step(dir) { show((cur + dir + cards.length) % cards.length, dir); }   // wraps around
-
-    qsa('.flash__arrow', flash).forEach(function (b) {
-      b.addEventListener('click', function () { step(Number(b.dataset.dir)); });
-    });
-    tabs.forEach(function (t, i) { t.addEventListener('click', function () { show(i); }); });
-
-    // ← / → anywhere in the deck; keep focus on the tab row if that's where it was
-    flash.addEventListener('keydown', function (e) {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      e.preventDefault();
-      step(e.key === 'ArrowRight' ? 1 : -1);
-      if (tabs.indexOf(document.activeElement) !== -1) tabs[cur].focus();
-    });
-
-    // swipe left / right on the card
-    var sx = 0, sy = 0, tracking = false;
-    deck.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; tracking = true; });
-    deck.addEventListener('pointerup', function (e) {
-      if (!tracking) return;
-      tracking = false;
-      var dx = e.clientX - sx, dy = e.clientY - sy;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) step(dx < 0 ? 1 : -1);
-    });
-    deck.addEventListener('pointercancel', function () { tracking = false; });
-  })();
 
   /* ── current section in the nav ──────────────────────────
      Section tops are cached in measure() (layout offsets, so the

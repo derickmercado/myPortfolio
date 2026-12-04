@@ -415,103 +415,29 @@ main { overflow-x: clip; }
   padding: 2px 8px; border-radius: 99px;
 }
 
-/* ── flash card deck: Education · Awards · Certifications · Training ── */
-.flash { max-width: 780px; margin: 0 auto; }
-
-.flash__tabs { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
-.flash__tab {
-  border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 500;
-  padding: 9px 18px; border-radius: 99px;
-  background: var(--soft); color: var(--muted);
-  transition: background .25s var(--ease), color .25s, transform .25s var(--ease);
+/* ── education & credentials: a plain, scannable list in groups ── */
+.record { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.record__group {
+  background: var(--card); border: 1px solid var(--rule); border-radius: 16px;
+  padding: 22px 26px 8px;
 }
-.flash__tab:hover { color: var(--ink); transform: translateY(-1px); }
-.flash__tab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
-
-.flash__stage {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center; gap: 20px;
+.record__head {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 18px; font-weight: 600; letter-spacing: -.01em;
+  padding-bottom: 14px; border-bottom: 1px solid var(--rule);
 }
-.flash__arrow {
-  width: 50px; height: 50px; border-radius: 50%; cursor: pointer;
-  display: grid; place-items: center;
-  background: var(--card); color: var(--ink);
-  border: 1px solid var(--rule);
-  box-shadow: 0 10px 24px -14px rgba(0,0,0,.7);
-  transition: background .2s, color .2s, border-color .2s, transform .25s var(--ease);
-}
-.flash__arrow:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.flash__arrow--prev:hover { transform: translateX(-3px); }
-.flash__arrow--next:hover { transform: translateX(3px); }
-.flash__arrow:active { transform: scale(.94); }
-
-/* the deck: two ghost cards peek out underneath so it reads as a stack */
-.flash__deck {
-  position: relative; isolation: isolate;
-  perspective: 1400px;
-  transition: height .45s var(--ease);
-  touch-action: pan-y;          /* horizontal swipes go to the deck, vertical still scrolls */
-}
-.flash__deck::before, .flash__deck::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 60%;
-  border-radius: 24px; background: var(--card); border: 1px solid var(--rule);
-  z-index: -1; pointer-events: none;
-}
-.flash__deck::before { transform: translateY(12px) scale(.95); opacity: .75; }
-.flash__deck::after  { transform: translateY(24px) scale(.9);  opacity: .45; z-index: -2; }
-
-.flash__card {
-  background: var(--card); border: 1px solid var(--rule); border-radius: 24px;
-  padding: 28px 32px 12px;
-  box-shadow: 0 30px 60px -36px rgba(0,0,0,.8);
-  transform-origin: 50% 50%;
-  backface-visibility: hidden;
-}
-.flash__card[hidden] { display: none; }
-/* the card on its way out sits on top of the incoming one while it animates */
-.flash__card.is-out-next, .flash__card.is-out-prev { position: absolute; inset: 0 0 auto 0; z-index: 2; }
-.flash__card.is-in-next  { animation: card-in-next  .55s var(--ease) both; }
-.flash__card.is-in-prev  { animation: card-in-prev  .55s var(--ease) both; }
-.flash__card.is-out-next { animation: card-out-next .4s ease-in both; }
-.flash__card.is-out-prev { animation: card-out-prev .4s ease-in both; }
-@keyframes card-in-next  { from { opacity: 0; transform: translateX(70px)  rotateY(-16deg) scale(.96); } }
-@keyframes card-in-prev  { from { opacity: 0; transform: translateX(-70px) rotateY(16deg)  scale(.96); } }
-@keyframes card-out-next { to   { opacity: 0; transform: translateX(-70px) rotateY(16deg)  scale(.94); } }
-@keyframes card-out-prev { to   { opacity: 0; transform: translateX(70px)  rotateY(-16deg) scale(.94); } }
-
-.flash__head {
-  display: flex; align-items: center; gap: 14px;
-  padding-bottom: 18px; border-bottom: 1px solid var(--rule);
-}
-.flash__icon {
-  width: 48px; height: 48px; border-radius: 14px; flex: none;
+.record__icon {
+  width: 40px; height: 40px; border-radius: 12px; flex: none;
   display: grid; place-items: center;
   background: var(--accent-soft); color: var(--accent);
 }
-.flash__title { font-size: clamp(20px, 2.4vw, 24px); }
-.flash__meta { font-size: 13px; color: var(--muted); margin-top: 2px; }
-
-.flash__list { display: grid; }
-.flash__list > li { padding: 16px 0; border-bottom: 1px solid var(--rule); }
-.flash__list > li:last-child { border-bottom: 0; }
-.flash__list .cert__units { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.flash__list .cert__units li {
+.record__list > li { padding: 14px 0; border-bottom: 1px solid var(--rule); }
+.record__list > li:last-child { border-bottom: 0; }
+.record__list .cert__units { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.record__list .cert__units li {
   padding: 4px 10px; border-radius: 8px;
   font-size: 12.5px; background: var(--soft); color: var(--ink);
 }
-
-.flash__foot {
-  display: flex; justify-content: center; align-items: center; gap: 14px;
-  margin-top: 40px; pointer-events: none;
-}
-.flash__dots { display: flex; gap: 6px; }
-.flash__dots i {
-  width: 8px; height: 8px; border-radius: 99px; background: #2E3A32;
-  transition: width .35s var(--ease), background .35s;
-}
-.flash__dots i.is-on { width: 24px; background: var(--accent); }
-.flash__count { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.flash__count b { color: var(--ink); font-weight: 600; }
 
 /* contact */
 .sec--contact { padding-bottom: clamp(56px, 9vw, 110px); }
@@ -576,9 +502,9 @@ main { overflow-x: clip; }
 .entry.reveal       { transform: translateX(-32px); }
 .proj.reveal        { transform: perspective(1000px) rotateX(10deg) translateY(36px) scale(.97); transform-origin: 50% 100%; }
 .skills__row.reveal { transform: translateX(32px); }
-.flash.reveal       { transform: translateY(40px) scale(.94); }
+.record__group.reveal { transform: translateY(24px); }
 .entry.reveal.is-in, .proj.reveal.is-in, .skills__row.reveal.is-in,
-.flash.reveal.is-in { transform: none; }
+.record__group.reveal.is-in { transform: none; }
 
 /* contact grows into place (scale driven by script.js) */
 .sec--contact { transform-origin: 50% 100%; will-change: transform; }
@@ -606,6 +532,7 @@ section[id] { scroll-margin-top: 72px; }
   .hero__sub { max-width: 46ch; }
   .projects { grid-template-columns: 1fr; }
   .skills__row { grid-template-columns: 1fr; gap: 12px; }
+  .record { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
   .topbar__in { grid-template-columns: 1fr auto; padding-top: 12px; padding-bottom: 12px; }
@@ -633,9 +560,7 @@ section[id] { scroll-margin-top: 72px; }
   .entry__date { order: -1; justify-self: start; }
   .proj { padding-left: 20px; padding-right: 20px; }
   .proj__shot { margin-left: -20px; margin-right: -20px; }
-  .flash__card { padding: 22px 20px 8px; border-radius: 20px; }
-  .flash__stage { gap: 12px; }
-  .flash__arrow { width: 44px; height: 44px; }
+  .record__group { padding: 18px 20px 6px; }
   .skills__row { padding: 16px 18px; }
   .contact { border-radius: 22px; }
 
@@ -653,13 +578,6 @@ section[id] { scroll-margin-top: 72px; }
   .hero__actions .btn { flex: 1 1 auto; }
   .entry__title span { display: block; margin-top: 2px; }
 
-  /* flash deck: card full width, arrows drop to a row underneath with the dots between */
-  .flash__stage { grid-template-columns: 1fr 1fr; row-gap: 32px; }
-  .flash__deck { grid-column: 1 / -1; grid-row: 1; }
-  .flash__arrow--prev { grid-row: 2; justify-self: start; }
-  .flash__arrow--next { grid-row: 2; justify-self: end; }
-  .flash__foot { margin-top: -44px; min-height: 44px; }
-  .flash__tab { padding: 8px 14px; font-size: 13px; }
   .foot { flex-direction: column; gap: 4px; }
 }
 
@@ -823,7 +741,6 @@ section[id] { scroll-margin-top: 72px; }
     transition-duration: .01ms !important;
   }
   .reveal, .entry.reveal, .proj.reveal, .skills__row.reveal,
-  .flash.reveal { opacity: 1; transform: none; }
-  .flash__card { animation: none !important; }
+  .record__group.reveal { opacity: 1; transform: none; }
   .hero__title .line > span { transform: none; }
 }

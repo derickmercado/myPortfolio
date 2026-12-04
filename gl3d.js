@@ -504,7 +504,7 @@
   });
   window.addEventListener('load', measure);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
-  // batched: the page height can change every frame (e.g. the flash deck animating its height)
+  // batched: the page height can change every frame (e.g. images and cards loading in)
   var mq = 0;
   if ('ResizeObserver' in window) new ResizeObserver(function () {
     clearTimeout(mq); mq = setTimeout(measure, 100);
