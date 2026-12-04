@@ -11,6 +11,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script>
+  /* BACKGROUND SWITCH: 'dots' = dot-matrix icons (dotmatrix.js), 'voxel' = the old 3D cubes
+     (gl3d-voxel.js). Change this one value to switch. For a quick side-by-side,
+     add ?bg=voxel or ?bg=dots to the URL; that overrides it for that visit. */
+  window.BG_MODE = 'dots';
+  (function () { var q = /[?&]bg=(dots|voxel)(&|$)/.exec(location.search); if (q) window.BG_MODE = q[1]; })();
+
   /* theme before first paint: saved choice, else the system setting */
   (function () {
     var t;
@@ -326,7 +332,8 @@
 </footer>
 
 <script src="data/projects.js"></script>
-<script src="gl3d.js"></script>
+<script src="gl3d-voxel.js"></script>
+<script src="dotmatrix.js"></script>
 <script src="script.js"></script>
 <script src="guide.js"></script>
 </body>

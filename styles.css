@@ -126,6 +126,9 @@ img { max-width: 100%; display: block; }
 /* With the 3D scene running, cards go slightly see-through so the shapes
    read behind them. No backdrop blur: that repaints on every scroll frame. */
 .has-3d { --card: var(--card-3d); }
+/* dot-matrix background (dotmatrix.js): the canvas only paints the icon and
+   cursor dots on top of the CSS grid, so it is shown at full strength */
+.has-dots .bg__canvas { opacity: 1 !important; }
 /* ── top bar ──────────────────────────────────────────── */
 /* Solid bar: a backdrop blur on a sticky header repaints every scroll frame. */
 .topbar {

@@ -1,5 +1,7 @@
 /* ═══════════════════════════════════════════════════════════
-   3D scroll scene — raw WebGL2, no libraries (~12 KB).
+   3D scroll scene (the original 'voxel' background) — raw WebGL2, no libraries.
+   Runs only when window.BG_MODE is 'voxel' (see the switch in index.html);
+   the default is the dot-matrix background in dotmatrix.js.
 
    A few hundred cubes ("data blocks") re-assemble into a new
    shape for every section as you scroll:
@@ -25,6 +27,7 @@
   var root = document.documentElement;
   var cv = document.querySelector('.bg__gl');
   if (!cv) return;
+  if (window.BG_MODE !== 'voxel') return;          // dotmatrix.js owns the background
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var saveData = navigator.connection && navigator.connection.saveData;

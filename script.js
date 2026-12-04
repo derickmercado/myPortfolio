@@ -260,7 +260,8 @@
 
   var cv = document.querySelector('.bg__canvas');
   if (!cv || !cv.getContext) return;
-  if (document.documentElement.classList.contains('has-3d')) { cv.remove(); return; }   // 3D scene is running (gl3d.js)
+  if (document.documentElement.classList.contains('has-3d')) { cv.remove(); return; }   // 3D scene is running (gl3d-voxel.js)
+  if (document.documentElement.classList.contains('has-dots')) return;   // dotmatrix.js draws on this canvas
   var ctx = cv.getContext('2d');
   // reduced motion, data saver, phones and touch tablets get a single still frame, no loop
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 819px), (pointer: coarse)').matches ||
