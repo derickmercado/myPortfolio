@@ -138,117 +138,9 @@
   <section class="sec" id="systems" data-guide="These are systems I've actually built for real clients.">
     <h2 class="sec__title"><span class="sec__kicker">Projects</span><span class="sr-only">: </span><span class="sec__name">systems I've built</span></h2>
 
-    <div class="projects">
-
-      <article class="proj reveal">
-        <header class="proj__head">
-          <h3>Disenyo Digitals</h3>
-          <p class="proj__sub">Company website with an AI inquiry assistant</p>
-        </header>
-        <p class="proj__client">Disenyo Digitals Collective · Jun – Nov 2026</p>
-        <ul class="proj__work">
-          <li><b>“Inquire with AI” chat</b> on the OpenAI API: answers questions about the company's services from its own knowledge base and captures leads.</li>
-          <li><b>Lead alerts by email</b> (Resend) and Telegram; leads are saved to Supabase, and chats aren't stored by OpenAI.</li>
-          <li>Built the <b>Partner With Us</b> page and the admin dashboard fixes.</li>
-        </ul>
-        <ul class="stack"><li>TypeScript</li><li>OpenAI API</li><li>Supabase</li><li>Vercel</li></ul>
-        <p class="proj__links">
-          <a href="https://disenyodigitals.com/" target="_blank" rel="noopener">Live site ↗</a>
-          <a href="https://github.com/destinevents/Disenyo-digitals" target="_blank" rel="noopener">GitHub ↗</a>
-        </p>
-      </article>
-
-      <article class="proj reveal">
-        <header class="proj__head">
-          <h3>KPI Owner Billing</h3>
-          <p class="proj__sub">Billing &amp; performance platform for property owners</p>
-        </header>
-        <p class="proj__client">Kay Properties International · Oct 2026</p>
-        <ul class="proj__work">
-          <li><b>Main contributor</b> (121 of 223 commits) to a full-stack app for owner billing, statements, reports and unit operations.</li>
-          <li><b>REST API on PostgreSQL</b> with row-level security.</li>
-          <li>React screens backed by <b>139 test files</b>; deployed on Vercel + Railway.</li>
-        </ul>
-        <ul class="stack"><li>TypeScript</li><li>React</li><li>Node.js</li><li>PostgreSQL</li></ul>
-      </article>
-
-      <article class="proj reveal">
-        <header class="proj__head">
-          <h3>AYA Events Hub</h3>
-          <p class="proj__sub">Event ticketing platform</p>
-        </header>
-        <p class="proj__client">As You Are Baguio · Jun 2026</p>
-        <ul class="proj__work">
-          <li><b>Event pages and ticket tiers</b>, registration with promo codes, and an admin dashboard with payment tracking.</li>
-          <li><b>QR tickets and check-in</b>, plus a community CRM with CSV export.</li>
-          <li>Resend emails with <b>abandoned-cart reminders</b>.</li>
-        </ul>
-        <ul class="stack"><li>Next.js</li><li>TypeScript</li><li>Supabase</li></ul>
-      </article>
-
-      <article class="proj reveal">
-        <header class="proj__head">
-          <h3>UC Nexus</h3>
-          <p class="proj__sub">AI-assisted class scheduling · Capstone</p>
-        </header>
-        <p class="proj__client">University of the Cordilleras · May 2026</p>
-        <ul class="proj__work">
-          <li><b>Web admin system and mobile app</b> for class schedules and rooms.</li>
-          <li>An <b>AI assistant</b> and conflict checking for schedules.</li>
-          <li>Rated <b>“Highly Usable”</b> (USE score 4.265 / 5) by 110 students and administrators.</li>
-        </ul>
-        <ul class="stack"><li>PHP</li><li>MySQL</li><li>React Native</li><li>Gemini API</li></ul>
-      </article>
-
-      <article class="proj reveal">
-        <header class="proj__head">
-          <h3>Ongkoleyt</h3>
-          <p class="proj__sub">Multi-branch HR &amp; payroll management system</p>
-        </header>
-        <p class="proj__client">Client with branches across the Baguio City area</p>
-        <ul class="proj__work">
-          <li><b>13th Month Pay module</b> — computations aligned to PD&nbsp;851 / DOLE rules.</li>
-          <li><b>Staff Attendance &amp; Timesheet</b> and the <b>Payroll Ledger with adjustments</b>.</li>
-          <li>Combined the modules into the unified prototype used for client demos.</li>
-          <li class="proj__flag"><b>Found a security issue</b> in how branch passwords were handled, and flagged it in the Manager's Guide.</li>
-          <li>Wrote the branded handover documentation — user and manager guides.</li>
-        </ul>
-        <ul class="stack"><li>React</li><li>Laravel</li><li>MySQL</li></ul>
-      </article>
-
-      <article class="proj reveal">
-        <header class="proj__head">
-          <h3>KusinaIQ</h3>
-          <p class="proj__sub">Restaurant management system</p>
-        </header>
-        <p class="proj__client">Chimichanga by Jaime's, Baguio City</p>
-        <ul class="proj__work">
-          <li><b>Yield discrepancy tracking</b> — unit-count tracking with a manager/owner approval step.</li>
-          <li>Corrected the calculations on the <b>Profit &amp; Loss dashboard</b>.</li>
-          <li>Turned the kitchen's own notes — seasoning rates, gram conversions — into structured prompts the build could follow.</li>
-        </ul>
-
-        <figure class="variance">
-          <figcaption>What yield tracking catches</figcaption>
-          <div class="variance__row">
-            <span class="variance__k">Expected portions</span>
-            <span class="variance__v">120</span>
-          </div>
-          <div class="variance__row">
-            <span class="variance__k">Counted</span>
-            <span class="variance__v">113</span>
-          </div>
-          <div class="variance__row variance__row--sum">
-            <span class="variance__k">Variance</span>
-            <span class="variance__v variance__v--debit">(7)</span>
-          </div>
-          <p class="variance__note">Flagged for approval before it reaches the P&amp;L.</p>
-        </figure>
-
-        <ul class="stack"><li>Inventory</li><li>Costing</li><li>Approvals</li></ul>
-      </article>
-
-    </div>
+    <!-- Cards come from data/projects.js (rendered by script.js) -->
+    <div class="projects" data-projects></div>
+    <noscript><p class="proj__note">Turn on JavaScript to see the project cards.</p></noscript>
   </section>
 
   <!-- ─────────────── SKILLS ─────────────── -->
@@ -459,6 +351,7 @@
   <p>References available on request</p>
 </footer>
 
+<script src="data/projects.js"></script>
 <script src="gl3d.js"></script>
 <script src="script.js"></script>
 <script src="guide.js"></script>

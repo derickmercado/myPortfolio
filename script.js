@@ -9,6 +9,53 @@
   var hasIO = 'IntersectionObserver' in window;
   function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
+  /* ── project cards from data/projects.js ─────────────────
+     Plain-text fields are escaped; bullets and `extra` are trusted
+     HTML written in the data file. Runs first so the reveal and the
+     guide (guide.js) find the cards. */
+  (function () {
+    var mount = document.querySelector('[data-projects]');
+    var data = window.PROJECTS;
+    if (!mount || !Array.isArray(data)) return;
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function safeUrl(u) { return /^(https?:\/\/|mailto:|assets\/|\.?\/)/i.test(u || '') ? esc(u) : ''; }
+    mount.innerHTML = data.map(function (p) {
+      var h = '<article class="proj reveal">';
+      var img = p.image && safeUrl(p.image.src);
+      if (img) {
+        h += '<figure class="proj__shot"><img src="' + img + '" alt="' + esc(p.image.alt || '') + '"' +
+             ' loading="lazy" decoding="async" width="1600" height="1000"></figure>';
+      }
+      h += '<header class="proj__head"><h3>' + esc(p.title) + '</h3>' +
+           (p.subtitle ? '<p class="proj__sub">' + esc(p.subtitle) + '</p>' : '') + '</header>';
+      if (p.client) h += '<p class="proj__client">' + esc(p.client) + '</p>';
+      if (p.bullets && p.bullets.length) {
+        h += '<ul class="proj__work">' + p.bullets.map(function (b) {
+          return typeof b === 'string' ? '<li>' + b + '</li>'
+            : '<li' + (b.flag ? ' class="proj__flag"' : '') + '>' + b.html + '</li>';
+        }).join('') + '</ul>';
+      }
+      if (p.extra) h += p.extra;
+      if (p.stack && p.stack.length) {
+        h += '<ul class="stack">' + p.stack.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
+      }
+      var live = safeUrl(p.live), gh = safeUrl(p.github), links = '';
+      if (live) links += '<a href="' + live + '" target="_blank" rel="noopener">Live site ↗</a>';
+      if (gh) links += '<a href="' + gh + '" target="_blank" rel="noopener">GitHub ↗</a>';
+      if (links) h += '<p class="proj__links">' + links + '</p>';
+      if (!gh && p.privateRepo) {
+        h += '<p class="proj__note"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+             '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>' +
+             'Private client repo — demo on request</p>';
+      }
+      return h + '</article>';
+    }).join('');
+  })();
+
   /* ── stagger siblings so lists cascade in ───────────── */
   ['.entries', '.projects', '.skills'].forEach(function (sel) {
     qsa(sel).forEach(function (list) {

@@ -347,6 +347,18 @@ main { overflow-x: clip; }
 .proj__links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13.5px; font-weight: 600; }
 .proj__links a { color: var(--accent); text-decoration: none; }
 .proj__links a:hover, .proj__links a:focus-visible { text-decoration: underline; }
+.stack + .proj__links, .stack + .proj__note { margin-top: -2px; }
+.proj__note {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13.5px; font-weight: 500; color: var(--body);
+}
+.proj__note svg { flex: none; color: var(--accent); }
+/* optional screenshot / GIF at the top of the card, bleeding to its edges */
+.proj__shot {
+  margin: -32px -30px 4px; border-radius: 20px 20px 0 0; overflow: hidden;
+  aspect-ratio: 16 / 10; background: var(--soft); border-bottom: 1px solid var(--rule);
+}
+.proj__shot img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .stack li {
   font-size: 12.5px; font-weight: 500; color: var(--ink);
   background: var(--soft); border-radius: 8px; padding: 5px 12px;
@@ -620,6 +632,7 @@ section[id] { scroll-margin-top: 72px; }
   .entry { grid-template-columns: 1fr; padding: 22px 20px; }
   .entry__date { order: -1; justify-self: start; }
   .proj { padding-left: 20px; padding-right: 20px; }
+  .proj__shot { margin-left: -20px; margin-right: -20px; }
   .flash__card { padding: 22px 20px 8px; border-radius: 20px; }
   .flash__stage { gap: 12px; }
   .flash__arrow { width: 44px; height: 44px; }
