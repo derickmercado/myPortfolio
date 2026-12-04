@@ -28,7 +28,8 @@
       var img = p.image && safeUrl(p.image.src);
       if (img) {
         h += '<figure class="proj__shot"><img src="' + img + '" alt="' + esc(p.image.alt || '') + '"' +
-             ' loading="lazy" decoding="async" width="1600" height="1000"></figure>';
+             ' loading="lazy" decoding="async" width="1600" height="1000"' +
+             (p.image.position ? ' style="object-position:' + esc(p.image.position) + '"' : '') + '></figure>';
       }
       h += '<header class="proj__head"><h3>' + esc(p.title) + '</h3>' +
            (p.subtitle ? '<p class="proj__sub">' + esc(p.subtitle) + '</p>' : '') + '</header>';

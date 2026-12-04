@@ -10,7 +10,9 @@
                  Use { html: '…', flag: true } for a highlighted bullet.
      extra       raw HTML placed after the bullets (e.g. a small figure)
      stack       tech tags
-     image       { src: 'assets/projects/name.png', alt: 'What the screenshot shows' }
+     image       { src: 'assets/projects/name.png', alt: 'What the screenshot shows',
+                   position: '50% 0%' }   (position is optional: which part shows
+                   when the image is cropped to the card; default top centre)
                  A screenshot or GIF. Put the file in assets/projects/.
                  Wide images work best (about 1600×1000, ~16:10). Leave it
                  null and the card simply has no image.
@@ -30,10 +32,25 @@ window.PROJECTS = [
       'Built the <b>Partner With Us</b> page and the admin dashboard fixes.'
     ],
     stack: ['TypeScript', 'OpenAI API', 'Supabase', 'Vercel'],
-    image: null,   // e.g. { src: 'assets/projects/disenyo-digitals.png', alt: 'Disenyo Digitals home page with the Inquire with AI chat open' }
+    image: { src: 'assets/projects/disenyo-digitals.webp', alt: 'Disenyo Digitals Collective home page: a photo collage of the collective\'s work beside its two arms, Disenyo Digitals and Destine Events', position: '0% 0%' },
     live: 'https://disenyodigitals.com/',
     github: 'https://github.com/destinevents/Disenyo-digitals',
     privateRepo: false
+  },
+  {
+    title: 'AYA Events Hub',
+    subtitle: 'Event ticketing platform',
+    client: 'As You Are Baguio · Jun 2026',
+    bullets: [
+      '<b>Event pages and ticket tiers</b>, registration with promo codes, and an admin dashboard with payment tracking.',
+      '<b>QR tickets and check-in</b>, plus a community CRM with CSV export.',
+      'Resend emails with <b>abandoned-cart reminders</b>.'
+    ],
+    stack: ['Next.js', 'TypeScript', 'Supabase'],
+    image: { src: 'assets/projects/aya-events-hub.webp', alt: 'As You Are Baguio home page with Join the Community and Explore Creators buttons and live community counts' },
+    live: 'https://asyouarebaguio.com/',
+    github: '',
+    privateRepo: true
   },
   {
     title: 'KPI Owner Billing',
@@ -46,21 +63,6 @@ window.PROJECTS = [
     ],
     stack: ['TypeScript', 'React', 'Node.js', 'PostgreSQL'],
     image: null,   // e.g. { src: 'assets/projects/kpi-owner-billing.png', alt: 'Owner statement screen with monthly billing totals' }
-    live: '',
-    github: '',
-    privateRepo: true
-  },
-  {
-    title: 'AYA Events Hub',
-    subtitle: 'Event ticketing platform',
-    client: 'As You Are Baguio · Jun 2026',
-    bullets: [
-      '<b>Event pages and ticket tiers</b>, registration with promo codes, and an admin dashboard with payment tracking.',
-      '<b>QR tickets and check-in</b>, plus a community CRM with CSV export.',
-      'Resend emails with <b>abandoned-cart reminders</b>.'
-    ],
-    stack: ['Next.js', 'TypeScript', 'Supabase'],
-    image: null,   // e.g. { src: 'assets/projects/aya-events-hub.png', alt: 'Event page with ticket tiers and a register button' }
     live: '',
     github: '',
     privateRepo: true
