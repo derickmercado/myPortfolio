@@ -220,8 +220,8 @@ main { overflow-x: clip; }
 @keyframes rise { to { transform: translateY(0); } }
 
 .hero__sub {
-  font-size: clamp(17px, 1.7vw, 21px); font-weight: 300;
-  max-width: 34ch; color: var(--muted); line-height: 1.5;
+  font-size: clamp(17px, 1.7vw, 21px); font-weight: 400;
+  max-width: 34ch; color: var(--body); line-height: 1.5;
 }
 .hero__actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
 
@@ -532,7 +532,7 @@ main { overflow-x: clip; }
   display: flex; gap: 16px; flex-wrap: wrap; align-items: baseline;
   padding: 14px 0; border-top: 1px solid rgba(242,177,60,.16);
 }
-.contact__list span { font-size: 13px; color: var(--muted); width: 92px; flex: none; }
+.contact__list span { font-size: 14px; font-weight: 500; color: var(--body); width: 92px; flex: none; }
 .contact__list a {
   font-size: clamp(15px, 1.7vw, 18px); font-weight: 500;
   text-decoration: none; color: var(--ink);
