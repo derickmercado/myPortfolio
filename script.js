@@ -234,7 +234,9 @@
   if (!cv || !cv.getContext) return;
   if (document.documentElement.classList.contains('has-3d')) { cv.remove(); return; }   // 3D scene is running (gl3d.js)
   var ctx = cv.getContext('2d');
-  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // reduced motion, data saver, phones and touch tablets get a single still frame, no loop
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 819px), (pointer: coarse)').matches ||
+                !!(navigator.connection && navigator.connection.saveData);
 
   var LOOP = 13;          // seconds per cycle
   var WORD = 'derick';    // written vertically in the final square

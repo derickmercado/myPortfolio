@@ -28,7 +28,9 @@
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var saveData = navigator.connection && navigator.connection.saveData;
-  if (reduced || saveData) { cv.remove(); return; }
+  // phones and touch tablets: no 3D at all (script.js draws one still 2D frame instead)
+  var mobile = window.matchMedia('(max-width: 819px), (pointer: coarse)').matches;
+  if (reduced || saveData || mobile) { cv.remove(); return; }
 
   var gl = cv.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' });
   if (!gl) { cv.remove(); return; }
