@@ -34,8 +34,8 @@ window.PROJECTS = [
     stack: ['TypeScript', 'OpenAI API', 'Supabase', 'Vercel'],
     image: { src: 'assets/projects/disenyo-digitals.webp', alt: 'Disenyo Digitals Collective home page: a photo collage of the collective\'s work beside its two arms, Disenyo Digitals and Destine Events', position: '0% 0%' },
     live: 'https://disenyodigitals.com/',
-    github: 'https://github.com/destinevents/Disenyo-digitals',
-    privateRepo: false
+    github: '',
+    privateRepo: true
   },
   {
     title: 'AYA Events Hub',
