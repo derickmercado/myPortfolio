@@ -267,6 +267,7 @@ main { overflow-x: clip; }
    Its accessible name keeps the full original wording (the separators
    are .sr-only). */
 .sec__title {
+  width: fit-content;
   margin-bottom: clamp(20px, 3vw, 30px);
   font-size: clamp(26px, 3.2vw, 38px); font-weight: 700; letter-spacing: -.03em;
 }
@@ -654,9 +655,13 @@ section[id] { scroll-margin-top: 72px; }
    sections (fixed to the viewport, transforms only); everything here
    is his look, his poses and the speech bubble. */
 
-/* phones: leave room above the hero buttons for him to hover there */
-@media (max-width: 1099px) {
+/* narrow desktops/tablets: leave room above the hero buttons for him to hover there */
+@media (min-width: 900px) and (max-width: 1099px) {
   html.guide-on .hero__actions { margin-top: 116px; }
+}
+/* small screens: no guide at all (guide.js also stands down) */
+@media (max-width: 899px) {
+  .guide, .guide-show { display: none !important; }
 }
 
 .guide { position: fixed; left: 0; top: 0; z-index: 40; width: 0; height: 0; pointer-events: none; }
@@ -755,6 +760,7 @@ section[id] { scroll-margin-top: 72px; }
 .guide.bubble-left  .guide__bubble::after { right: -7px; border-left: 0; border-bottom: 0; transform: rotate(45deg); }
 .guide.bubble-right .guide__bubble::after { left: -7px;  border-right: 0; border-top: 0;  transform: rotate(45deg); }
 .guide.is-saying .guide__bubble { opacity: 1; transform: none; }
+.guide.is-docked .guide__bubble { display: none; }   /* in the margin he never talks over the page */
 .guide.is-fly .guide__bubble { opacity: 0; transition-duration: .15s; }
 .guide__caret {
   display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px;
@@ -771,10 +777,9 @@ section[id] { scroll-margin-top: 72px; }
   display: grid; place-items: center; padding: 0; cursor: pointer;
   border: 1px solid var(--rule); background: var(--soft); color: var(--muted);
   pointer-events: auto;
-  opacity: 0; transition: opacity .2s, color .2s, background .2s;
+  opacity: .85; transition: opacity .2s, color .2s, background .2s;
 }
-.guide__mover:hover .guide__close, .guide__mover:focus-within .guide__close { opacity: 1; }
-@media (hover: none) { .guide.is-docked:not(.is-fly) .guide__close { opacity: .85; } }
+.guide__mover:hover .guide__close, .guide__close:focus-visible { opacity: 1; }
 .guide.is-fly .guide__close { opacity: 0; pointer-events: none; }
 .guide.is-docked .guide__close { top: 8px; right: 0; width: 26px; height: 26px; }
 .guide__close:hover { color: var(--ink); background: var(--soft-2); }

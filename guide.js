@@ -23,6 +23,8 @@
   var KEY = 'dmm-guide-hidden';
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var wideMq = window.matchMedia('(min-width: 1100px)');
+  var smallMq = window.matchMedia('(max-width: 899px)');   // phones/tablets: no guide (CSS hides it too)
+  var GAP = 10;                                              // min. clearance between him and any card
 
   var sections = Array.prototype.slice.call(document.querySelectorAll('[data-guide]'));
   if (!sections.length || !('IntersectionObserver' in window)) return;
@@ -157,6 +159,7 @@
   var spots = [];            // per section, in page coordinates: { x, y }
   var figW = 104, figH = 126, vw = 0, vh = 0, topSafe = 84;
   var DOCK_SCALE = .72;
+  var dockX = 0, canDock = false;   // the side margin he can wait in, if it's wide enough
 
   // layout offsets ignore transforms, so reveal slides and hover lifts don't skew them
   function abs(el) {
@@ -179,15 +182,23 @@
       var a = abs(el), x, y;
       if (i === 0 && wide) {            // hero: hovering just right of the buttons
         x = a.x + a.w + 34; y = a.y + a.h - figH + 62;
-      } else {                          // above the card's top-right corner, jets just over its edge
-        x = a.x + a.w - figW - (wide ? 28 : 6); y = a.y - figH + (i === 0 || i === 4 ? 2 : 12);   // (kept clear of the buttons / tab row)
+      } else {                          // in the empty space above the card's top-right corner,
+        x = a.x + a.w - figW - (wide ? 28 : 6);   // jets GAP px clear of its edge
+        y = a.y - figH - GAP;
       }
       return { x: Math.round(Math.max(8, Math.min(vw - figW - 8, x))), y: Math.round(y) };
     });
+    // the right-hand margin beside the content column: he only docks there
+    // when his (shrunken) figure fits without touching a card
+    var col = document.querySelector('.entries');
+    var right = col ? abs(col).x + col.offsetWidth : vw;
+    var margin = vw - right, dockW = figW * DOCK_SCALE;
+    canDock = margin >= dockW + 2 * GAP + 8;
+    dockX = Math.round(right + margin / 2 - figW / 2);   // centred in the margin (scale is about the centre)
   }
 
   function dockPos() {
-    return { x: vw - figW - (wideMq.matches ? 10 : 2), y: vh - figH - 4 };
+    return { x: dockX, y: vh - figH - 4 };
   }
 
   /* ── flight state ────────────────────────────────────── */
@@ -200,13 +211,14 @@
   var raf = 0, pending = null, hideTimer = 0;
 
   function wantMode() {
-    if (current < 0) return 'dock';
+    if (current < 0) return canDock ? 'dock' : 'spot';
+    if (!canDock) return 'spot';      // no free margin: he stays at his spot and scrolls away with it
     var y = spots[current].y - window.pageYOffset;
     // he stays by the section only while that spot is comfortably on screen
     return (y >= topSafe && y <= vh - figH - 8) ? 'spot' : 'dock';
   }
   function targetFor(m) {
-    if (m === 'spot') return { x: spots[current].x, y: spots[current].y - window.pageYOffset };
+    if (m === 'spot' && current >= 0) return { x: spots[current].x, y: spots[current].y - window.pageYOffset };
     return dockPos();
   }
 
@@ -226,9 +238,25 @@
     tilt.style.transform = 'rotate(' + rot.toFixed(2) + 'deg) scale(' + scale.toFixed(3) + ')';
   }
 
+  // what happens when he arrives: at a spot he says the section's line (once);
+  // docked in the margin he just strikes the pose, with no bubble over the page
+  var saidFor = -1;
+  function arrive() {
+    setBubbleSide();
+    if (current < 0) return;
+    poseFor(current);
+    if (mode === 'spot' && saidFor !== current) { saidFor = current; say(sections[current].getAttribute('data-guide')); }
+    else if (mode === 'dock') { quiet(); guide.classList.remove('is-saying'); }
+  }
+
   function fly(toMode, loop) {
     mode = toMode;
     var t = targetFor(mode);
+    if (reduced) {                    // no flights: he simply appears where he belongs
+      pos = { x: t.x, y: t.y }; scale = mode === 'dock' ? DOCK_SCALE : 1; flight = null;
+      write(); arrive(); wake();
+      return;
+    }
     var dist = Math.hypot(t.x - pos.x, t.y - pos.y);
     flight = {
       x0: pos.x, y0: pos.y, s0: scale, t0: performance.now(),
@@ -257,13 +285,15 @@
 
   function frame(now) {
     raf = 0;
+    if (current < 0 || hidden) return;    // hidden or stood down since this frame was queued
     var dt = Math.min(.05, (now - lastT) / 1000 || .016); lastT = now;
 
     // scroll speed → jets flare and he lags a little behind the page
     var y = window.pageYOffset;
     var v = (y - lastY) / dt; lastY = y;
     sv += (v - sv) * Math.min(1, dt * 10);
-    var lagTo = Math.max(-34, Math.min(34, -sv * .03));
+    // at a spot he may only trail upwards (away from the card below him)
+    var lagTo = reduced ? 0 : Math.max(-34, Math.min(mode === 'spot' ? 0 : 34, -sv * .03));
     lag += (lagTo - lag) * Math.min(1, dt * 7);
     var scrolling = now - lastScroll < 160;
 
@@ -291,13 +321,12 @@
       if (p >= 1) {
         flight = null; rot = 0;
         guide.classList.remove('is-fly');
-        setBubbleSide();
-        if (pending) { var f = pending; pending = null; f(); }
+        arrive();
       }
     } else {
       pos.x = t.x; pos.y = t.y;
       scale += (scaleTo - scale) * Math.min(1, dt * 8);
-      rotTo = Math.max(-12, Math.min(12, -sv * .008));       // leans into the scroll
+      rotTo = reduced ? 0 : Math.max(-12, Math.min(12, -sv * .008));   // leans into the scroll
       rot += (rotTo - rot) * Math.min(1, dt * 8);
       if (scrolling && Math.abs(sv) > 500) emitSpark(now);
     }
@@ -306,7 +335,7 @@
 
     if (flight || scrolling || Math.abs(lag) > .3 || Math.abs(rot) > .2 || Math.abs(scale - scaleTo) > .004) wake();
   }
-  function wake() { if (!raf && !hidden && !reduced) raf = requestAnimationFrame(frame); }
+  function wake() { if (!raf && !hidden && !smallMq.matches && current >= 0) raf = requestAnimationFrame(frame); }
 
   /* ── speech ──────────────────────────────────────────── */
   var timers = [], mouthTimer = 0;
@@ -336,11 +365,6 @@
     clearInterval(mouthTimer);
     guide.classList.remove('is-mouth');
     guide.classList.add('is-done');
-    // in the corner the bubble tidies itself away; tap him to hear it again
-    hideTimer = setTimeout(function tidy() {
-      if (mode === 'dock' && !flight) guide.classList.remove('is-saying');
-      else hideTimer = setTimeout(tidy, 1500);
-    }, 4200);
   }
 
   function poseFor(i) {
@@ -349,24 +373,18 @@
   }
 
   /* ── touring ─────────────────────────────────────────── */
+  var wanted = -1;                    // the section on screen, even while he's switched off
   function go(i) {
-    if (i === current || hidden) return;
+    wanted = i;
+    if (i === current || hidden || smallMq.matches) return;
     var first = current === -1;
     current = i;
     quiet();
     guide.classList.remove('is-saying');
-    var line = sections[i].getAttribute('data-guide');
-
-    if (reduced) {
-      mode = 'dock'; pos = dockPos(); scale = DOCK_SCALE; write();
-      poseFor(i); say(line);
-      return;
-    }
     if (first) {                      // fly in from off-screen
       pos = { x: -figW - 40, y: vh * .32 }; scale = .8; write();
       guide.classList.add('is-in');
     }
-    pending = function () { poseFor(i); say(line); };
     guide.classList.remove('pose-wave', 'pose-point', 'pose-cheer');
     fly(wantMode(), first || i === sections.length - 1);
   }
@@ -376,6 +394,18 @@
       if (e.isIntersecting) go(sections.indexOf(e.target));
     });
   }, { rootMargin: '-45% 0px -45% 0px' });   // the section crossing the middle of the screen
+
+  // crossing the small-screen breakpoint: stand down, or come back where the reader is
+  smallMq.addEventListener('change', function () {
+    if (hidden) return;
+    if (smallMq.matches) {
+      quiet(); flight = null; current = -1; saidFor = -1;
+      guide.classList.remove('is-fly', 'is-in', 'is-saying');
+    } else {
+      measure();
+      if (wanted >= 0) go(wanted);
+    }
+  });
 
   window.addEventListener('scroll', function () { lastScroll = performance.now(); wake(); }, { passive: true });
 
@@ -392,7 +422,7 @@
     quiet();
     apply();
     if (h) {
-      current = -1; flight = null; pending = null; io.disconnect();
+      current = -1; saidFor = -1; flight = null; io.disconnect();
       guide.classList.remove('is-fly', 'is-in', 'is-saying');
       return;
     }
@@ -408,7 +438,7 @@
     guide.querySelector('.guide__fig').focus();
   });
   guide.querySelector('.guide__fig').addEventListener('click', function () {
-    if (current < 0 || flight) return;
+    if (current < 0 || flight || mode !== 'spot') return;   // the bubble never opens over the page
     quiet();
     poseFor(current);
     say(sections[current].getAttribute('data-guide'));
@@ -433,7 +463,7 @@
       if (hidden) return;
       measure();
       if (current < 0) return;
-      if (reduced) { pos = dockPos(); write(); setBubbleSide(); return; }
+      if (mode === 'dock' && !canDock) mode = 'spot';   // the margin got too narrow
       if (!flight) setBubbleSide();
       wake();
     }, 120);
