@@ -92,6 +92,34 @@
     qsa('.hero').forEach(function (el) { pauser.observe(el); });
   }
 
+  /* ── light / dark theme ──────────────────────────────────
+     The <head> script already picked a theme before first paint. The
+     button flips it and remembers the choice; with no saved choice the
+     page keeps following the system setting. Other scripts (3D scene,
+     2D background) listen for 'themechange' to repaint. */
+  (function () {
+    var root = document.documentElement;
+    var btn = document.querySelector('.theme');
+    var sysLight = window.matchMedia('(prefers-color-scheme: light)');
+    function saved() { try { var t = localStorage.getItem('dmm-theme'); return t === 'light' || t === 'dark' ? t : ''; } catch (e) { return ''; } }
+    function label() {
+      if (btn) btn.setAttribute('aria-label', root.getAttribute('data-theme') === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+    }
+    function apply(t) {
+      if (root.getAttribute('data-theme') === t) return;
+      root.setAttribute('data-theme', t);
+      label();
+      document.dispatchEvent(new CustomEvent('themechange', { detail: t }));
+    }
+    if (btn) btn.addEventListener('click', function () {
+      var t = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      try { localStorage.setItem('dmm-theme', t); } catch (e) {}
+      apply(t);
+    });
+    sysLight.addEventListener('change', function (e) { if (!saved()) apply(e.matches ? 'light' : 'dark'); });
+    label();
+  })();
+
   /* ── phone menu ─────────────────────────────────────── */
   var menuBtn = document.querySelector('.menu');
   var bar0 = document.querySelector('.topbar');
@@ -240,14 +268,24 @@
 
   var LOOP = 13;          // seconds per cycle
   var WORD = 'derick';    // written vertically in the final square
-  // ambers only, to match the charcoal-and-amber theme (names kept from the old palette)
-  var RGB = {
-    teal: '242,177,60', orange: '255,210,122', yellow: '255,196,92', green: '185,128,42',
-    blue: '230,160,70', red: '242,177,60', ink: '244,239,232', accent: '242,177,60'
+  // colours follow the theme: coral accents plus slate on dark, deeper coral on light
+  // (names kept from the old palette; each scene picks by name)
+  var THEMES = {
+    dark:  { teal: '255,122,89', orange: '255,174,150', yellow: '255,150,120', green: '217,88,58',
+             blue: '147,160,178', red: '255,122,89', ink: '238,242,247', accent: '255,122,89',
+             box: '#1E2533', word: '#FF7A59' },
+    light: { teal: '194,65,12', orange: '232,96,60', yellow: '214,90,48', green: '154,52,18',
+             blue: '91,101,116', red: '194,65,12', ink: '24,32,43', accent: '194,65,12',
+             box: '#FFF3EC', word: '#A93A0B' }
   };
+  var RGB, RED, ORANGE;
+  function setPalette() {
+    RGB = THEMES[document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'];
+    RED = 'rgb(' + RGB.red + ')'; ORANGE = 'rgb(' + RGB.orange + ')';
+  }
+  setPalette();
 
   var W = 0, H = 0, U = 0, SX = 0;
-  var RED = 'rgb(' + RGB.red + ')', ORANGE = 'rgb(' + RGB.orange + ')';
 
   /* timing helpers */
   function clamp(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
@@ -298,7 +336,7 @@
       a: Math.random() * Math.PI * 2,           // start angle
       v: .7 + Math.random() * .9,               // angular speed
       s: 3 + Math.random() * 4,                 // square size, px
-      c: Math.random() < .6 ? RGB.red : RGB.orange,
+      red: Math.random() < .6,                  // red or orange, resolved per theme
       o: .45 + Math.random() * .5,              // opacity
       d: Math.random() * .4                     // entrance delay
     });
@@ -443,7 +481,7 @@
       var a = p.a + spin * p.v + col * 4;               // they speed up as they fall in
       var cs = Math.cos(a), sn = Math.sin(a);
       ctx.globalAlpha = p.o * app * (1 - col * .6);
-      ctx.fillStyle = p.c === RGB.red ? RED : ORANGE;
+      ctx.fillStyle = p.red ? RED : ORANGE;
       ctx.setTransform(cs, sn, -sn, cs, cx + cs * r, cy + sn * r * .9);
       ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s);
     });
@@ -479,14 +517,14 @@
     rrect(cx - s / 2 - 6, cy - s / 2 + 14, s + 12, s + 8, s * .1); ctx.fill();
     rrect(cx - s / 2 - 2, cy - s / 2 + 8, s + 4, s + 2, s * .09); ctx.fill();
     rrect(cx - s / 2, cy - s / 2, s, s, s * .08);
-    ctx.fillStyle = '#2A2218'; ctx.fill();
-    ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(242,177,60,.6)'; ctx.stroke();
+    ctx.fillStyle = RGB.box; ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = rgba(RGB.accent, .6); ctx.stroke();
 
     var tA = seg(t, 10.3, 10.9);
     if (tA) {
       ctx.globalAlpha = fade * tA;
       ctx.translate(cx, cy); ctx.rotate(-Math.PI / 2);
-      ctx.fillStyle = '#F2B13C';
+      ctx.fillStyle = RGB.word;
       ctx.font = '600 ' + Math.round(S * .2) + 'px Poppins, sans-serif';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText(WORD, 0, (1 - tA) * 8);
@@ -524,6 +562,8 @@
     clearTimeout(rz);
     rz = setTimeout(function () { layout(); if (reduced) still(); }, 150);
   });
+
+  document.addEventListener('themechange', function () { setPalette(); if (reduced) still(); });
 
   if (reduced) {
     still();

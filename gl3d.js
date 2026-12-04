@@ -94,6 +94,8 @@
     'precision mediump float;',
     'in vec3 vNor; in vec3 vCol; in float vDepth;',
     'uniform vec2 uFog;',
+    'uniform vec3 uRim;',
+    'uniform float uAlpha;',
     'out vec4 o;',
     'void main(){',
     '  vec3 n = normalize(vNor);',
@@ -102,9 +104,10 @@
     '  float rim = pow(1.0 - abs(n.z), 2.2);',                         // faces turned away from camera
     '  float glow = smoothstep(0.55, 0.9, max(vCol.r - vCol.b, 0.0));', // neon cubes self-light a little
     '  vec3 c = vCol * (0.28 + 0.72 * d) + vec3(0.06, 0.05, 0.03) * h;',
-    '  c += vec3(0.95, 0.69, 0.24) * rim * 0.28;',                        // subtle amber rim on the dark page
+    '  c += uRim * rim;',                                                  // subtle accent rim (per theme)
     '  c += vCol * glow * 0.35;',
     '  float a = 1.0 - smoothstep(uFog.x, uFog.y, vDepth);',   // far cubes melt into the page
+    '  a *= uAlpha;',                                      // faded while the icon sits behind text
     '  o = vec4(c * a, a);',
     '}'
   ].join('\n');
@@ -128,7 +131,7 @@
   }
   gl.useProgram(prog);
   var U = {};
-  ['uForm', 'uStage', 'uTime', 'uOrder', 'uPal', 'uProj', 'uView', 'uModel', 'uFog'].forEach(function (k) {
+  ['uForm', 'uStage', 'uTime', 'uOrder', 'uPal', 'uProj', 'uView', 'uModel', 'uFog', 'uRim', 'uAlpha'].forEach(function (k) {
     U[k] = gl.getUniformLocation(prog, k);
   });
 
@@ -166,12 +169,22 @@
 
   var tex = gl.createTexture();
 
-  /* ── palette (matches styles.css: accent #F2B13C) ─────── */
+  /* ── palette (matches styles.css; swapped on 'themechange') ── */
   function hex(h) { return [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255]; }
-  //            deep amber  brown      graphite   near-black  amber      light amber
-  var PAL = ['#B9802A', '#5A4024', '#35302B', '#161310', '#F2B13C', '#FFD27A'].map(hex);
+  var PALS = {
+    //       deep coral  plum-slate  slate      near-black  coral      light coral
+    dark:  { pal: ['#B8472B', '#3B3347', '#2A3444', '#141B26', '#FF7A59', '#FFAE96'], rim: [1.0, .48, .35], k: .3 },
+    //       soft coral  pale slate  mist       paper       coral      blush
+    light: { pal: ['#F29B80', '#C9D2DE', '#DDE3EB', '#EDEAE4', '#E8603C', '#FFC7B5'], rim: [.95, .45, .3], k: .18 }
+  };
   var PAL_W = [.30, .26, .18, .14, .08, .04];
-  gl.uniform3fv(U.uPal, new Float32Array([].concat.apply([], PAL)));
+  function setPalette() {
+    var p = PALS[root.getAttribute('data-theme') === 'light' ? 'light' : 'dark'];
+    gl.uniform3fv(U.uPal, new Float32Array([].concat.apply([], p.pal.map(hex))));
+    gl.uniform3f(U.uRim, p.rim[0] * p.k, p.rim[1] * p.k, p.rim[2] * p.k);
+  }
+  setPalette();
+  document.addEventListener('themechange', function () { setPalette(); lastDraw = 0; lastInput = performance.now(); });
   // 0 = tumbling freely, 1 = locked to the grid
   gl.uniform1fv(U.uOrder, new Float32Array([1, 1, 1, 1, 1, 1]));
 
@@ -379,6 +392,7 @@
   // Sections 1–5: park the icon in the empty margin beside the content
   // when there's room for it; otherwise it sits behind the content.
   var SIDE = [0, -1, 1, -1, 1, 1];                  // -1 = left margin, 1 = right
+  var BEHIND = [0, 0, 0, 0, 0, 0];                  // 1 = no margin room: icon sits behind the content
   function fitSide(k, vw, vh) {
     var el = secs[k];
     if (!el) return;
@@ -391,8 +405,8 @@
     var gut = [lo, vw - hi], side = SIDE[k];
     if (gut[side < 0 ? 0 : 1] < 230 && gut[side < 0 ? 1 : 0] >= 230) side = -side;
     var g = gut[side < 0 ? 0 : 1], k0 = vh / (2 * Math.tan(.4) * 15), x, kp;
-    if (g >= 230) { kp = Math.min(k0 * 1.15, (g - 36) / 9.4); x = side < 0 ? g / 2 : vw - g / 2; }
-    else { kp = k0; x = vw / 2 + side * Math.min(vw * .22, 3.2 * k0); }
+    if (g >= 230) { kp = Math.min(k0 * 1.15, (g - 36) / 9.4); x = side < 0 ? g / 2 : vw - g / 2; BEHIND[k] = 0; }
+    else { kp = k0; x = vw / 2 + side * Math.min(vw * .22, 3.2 * k0); BEHIND[k] = 1; }
     var d = vh / (2 * Math.tan(.4) * kp), tx = (vw / 2 - x) / kp;
     CAM[k] = [[tx - side * 1.2, .6, d], [tx, 0, 0]];
   }
@@ -485,6 +499,9 @@
     gl.uniformMatrix4fv(U.uView, false, lookAt(c[0], c[1]));
     gl.uniformMatrix4fv(U.uModel, false, rotYX(Math.sin(time * .3) * .14, Math.sin(time * .2) * .04));
     gl.uniform1f(U.uStage, shown);
+    // behind headings and cards the scene drops to 35%, so text stays easy to read
+    var sa = Math.min(5, Math.floor(shown)), sb = Math.min(5, sa + 1), sf = shown - sa;
+    gl.uniform1f(U.uAlpha, 1 - .65 * (BEHIND[sa] + (BEHIND[sb] - BEHIND[sa]) * sf));
     gl.uniform1f(U.uTime, time);
     var dist = Math.hypot(c[0][0] - c[1][0], c[0][1] - c[1][1], c[0][2] - c[1][2]);
     gl.uniform2f(U.uFog, dist - 2, dist + 9);

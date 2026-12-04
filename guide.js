@@ -46,7 +46,7 @@
   // Every big shape has a thin dark outline so he reads as one clean sticker.
   var SKIN = '#C98B5E', SKIN_D = '#A86F47', HAIR = '#1B1613', HAIR_L = '#3D322B',
       HOOD = '#EFE6D6', HOOD_D = '#D3C6AF', HOOD_DD = '#B9AA90',
-      NEON = '#F2B13C', NEON_D = '#B9802A', INK = '#100E0C', JEANS = '#3C5675', JEANS_D = '#2C4058';
+      NEON = 'var(--accent)', NEON_D = 'var(--accent-deep)', INK = '#100E0C', JEANS = '#3C5675', JEANS_D = '#2C4058';
   var OL = ' stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"';
   var VB_TOP = 4, VB_H = 146;
   var SVG =
@@ -60,7 +60,7 @@
           '<path class="g-flame g-flame--r" d="M89.2 124Q88.5 130 92 138Q95.5 130 94.8 124Z" fill="#FFF3D6"/>' +
           '<rect x="20.5" y="92" width="15" height="29" rx="7"' + OL + ' fill="' + NEON + '"/>' +
           '<rect x="84.5" y="92" width="15" height="29" rx="7"' + OL + ' fill="' + NEON + '"/>' +
-          '<path d="M24 97v18M88 97v18" stroke="#FFD27A" stroke-width="2.4" stroke-linecap="round"/>' +
+          '<path d="M24 97v18M88 97v18" stroke="var(--accent-2)" stroke-width="2.4" stroke-linecap="round"/>' +
           '<path d="M21.5 106h13M85.5 106h13" stroke="' + NEON_D + '" stroke-width="2.4"/>' +
           '<path d="M23 120h10l-1.5 5h-7zM87 120h10l-1.5 5h-7z" fill="#3A332C"' + OL + '/>' +
         '</g>' +
@@ -127,6 +127,8 @@
         '</g>' +
       '</g>' +
     '</svg>';
+  // theme colours: SVG presentation attributes can't take var(), inline styles can
+  SVG = SVG.replace(/ (fill|stroke)="(var\([^"]+\))"/g, ' style="$1:$2"');
 
   var guide = document.createElement('div');
   guide.className = 'guide bubble-left';
