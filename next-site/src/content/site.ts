@@ -6,7 +6,7 @@
 export const site = {
   name: "Derick Myles M. Mercado",
   logo: "DM",
-  email: "", // add the address you want shown in the contact section
+  email: "derick.mercado2124@gmail.com",
   location: "Baguio City, Philippines",
 
   hero: {
@@ -88,7 +88,10 @@ export const site = {
   contact: {
     heading: "Let's work together",
     button: "Let's talk",
-    socials: [{ label: "LinkedIn", href: "" }],
+    socials: [
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/derick-mercado-458603350" },
+      { label: "GitHub", href: "https://github.com/derickmercado" },
+    ],
   },
 } as const;
 
