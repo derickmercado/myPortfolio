@@ -149,3 +149,15 @@ export function horizontalScroll(section: HTMLElement, track: HTMLElement) {
     },
   });
 }
+
+/** Words start blurred and dim and come into focus one after another
+    as the trigger scrolls through (scrubbed). */
+export function scrubBlurWords(el: HTMLElement, scrollTrigger: ScrollTrigger.Vars) {
+  const words = splitWords(el);
+  if (prefersReduced()) return null;
+  return gsap.fromTo(
+    words,
+    { opacity: 0.12, filter: "blur(10px)" },
+    { opacity: 1, filter: "blur(0px)", ease: "none", stagger: 0.12, scrollTrigger: { scrub: true, ...scrollTrigger } },
+  );
+}

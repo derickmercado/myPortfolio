@@ -18,6 +18,7 @@ type SceneState = {
   sceneReady: boolean;               // canvas has rendered its first frame
   loaded: boolean;                   // preloader finished
   muted: boolean;
+  contactOpen: boolean;              // the "Let's talk" drawer
   reduced: boolean;                  // prefers-reduced-motion
   mobile: boolean;                   // < 768px
   set: (p: Partial<SceneState>) => void;
@@ -38,6 +39,7 @@ export const useScene = create<SceneState>((set) => ({
   sceneReady: false,
   loaded: false,
   muted: true,
+  contactOpen: false,
   reduced: false,
   mobile: false,
   set: (p) => set(p),

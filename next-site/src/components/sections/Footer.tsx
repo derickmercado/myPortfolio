@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { site } from "@/content/site";
 import { blurReveal, prefersReduced } from "@/lib/animations";
+import { useScene } from "@/lib/store";
 import Magnetic from "@/components/ui/Magnetic";
 import { RollText } from "@/components/ui/RollLink";
 
@@ -52,9 +53,9 @@ export default function Footer() {
           </div>
           <div className="md:justify-self-end">
             <Magnetic>
-              <a href={mail} aria-label={button} className="group grid h-36 w-36 place-items-center rounded-full bg-ember font-mono text-[12px] uppercase tracking-[0.14em] text-[#0a0b0f] md:h-44 md:w-44">
+              <button type="button" onClick={() => useScene.getState().set({ contactOpen: true })} aria-label={button} className="group grid h-36 w-36 place-items-center rounded-full bg-ember font-mono text-[12px] uppercase tracking-[0.14em] text-[#0a0b0f] md:h-44 md:w-44">
                 <RollText text={button} />
-              </a>
+              </button>
             </Magnetic>
           </div>
         </div>

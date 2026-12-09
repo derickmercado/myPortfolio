@@ -7,7 +7,8 @@ import { useGSAP } from "@gsap/react";
 import { site } from "@/content/site";
 import { prefersReduced, scrubFill } from "@/lib/animations";
 import { useScene } from "@/lib/store";
-import RollLink from "@/components/ui/RollLink";
+import { RollText } from "@/components/ui/RollLink";
+import TransitionLink from "@/components/transition/TransitionLink";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -49,9 +50,10 @@ export default function About() {
             {statement}
           </p>
           <div data-side className="mt-12 flex md:justify-center">
-            <RollLink href={moreHref} text={moreLabel} className="rounded-full border border-white/25 px-6 py-3 font-mono text-[12px] uppercase tracking-[0.14em] text-white">
+            <TransitionLink href={moreHref} aria-label={moreLabel} className="group inline-flex items-center gap-3 rounded-full border border-white/25 px-6 py-3 font-mono text-[12px] uppercase tracking-[0.14em] text-white">
+              <RollText text={moreLabel} />
               <span aria-hidden="true" className="text-ember">→</span>
-            </RollLink>
+            </TransitionLink>
           </div>
         </div>
 

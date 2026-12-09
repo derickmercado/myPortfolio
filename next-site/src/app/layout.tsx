@@ -5,6 +5,7 @@ import SmoothScroll from "@/components/SmoothScroll";
 import WebGLRoot from "@/components/three/WebGLRoot";
 import Header from "@/components/Header";
 import Preloader from "@/components/Preloader";
+import ContactDrawer from "@/components/ContactDrawer";
 import TransitionProvider from "@/components/transition/TransitionProvider";
 
 const display = Inter_Tight({ variable: "--ff-display", subsets: ["latin"], weight: ["400", "500", "600"] });
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Header />
           {children}
         </TransitionProvider>
+        <ContactDrawer />
         <Preloader />
       </body>
     </html>

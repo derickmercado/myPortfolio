@@ -13,7 +13,7 @@ import { prefersReduced } from "@/lib/animations";
 
 const MENU = [
   { label: "Home", href: "/" },
-  { label: "About", href: "/#about" },
+  { label: "About", href: "/about" },
   { label: "Services", href: "/#services" },
   { label: "Work", href: "/#work" },
   { label: "All projects", href: "/projects" },
@@ -27,20 +27,20 @@ const MENU = [
 export default function Header() {
   const muted = useScene((s) => s.muted);
   const pathname = usePathname();
-  const [theme, setTheme] = useState<"dark" | "light" | "split">("dark");
+  const [theme, setTheme] = useState<"dark" | "light" | "split" | "dark">("dark");
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const menuBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const active = new Map<Element, "light" | "split">();
+    const active = new Map<Element, "light" | "split" | "dark">();
     const sync = () => setTheme(active.size ? Array.from(active.values()).pop()! : "dark");
     const triggers = Array.from(document.querySelectorAll<HTMLElement>("[data-theme]")).map((el) =>
       ScrollTrigger.create({
         trigger: el, start: "top 32px", end: "bottom 32px",
         refreshPriority: -1,   // measure after the pinned sections have added their scroll space
         onToggle: (self) => {
-          if (self.isActive) active.set(el, el.dataset.theme as "light" | "split"); else active.delete(el);
+          if (self.isActive) active.set(el, el.dataset.theme as "light" | "split" | "dark"); else active.delete(el);
           sync();
         },
       }),
@@ -98,9 +98,9 @@ export default function Header() {
                 ))}
               </span>
             </button>
-            <TransitionLink href="/#contact" aria-label="Let's talk" onClick={() => setOpen(false)} className={`group rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors md:px-5 ${pillFill}`}>
+            <button type="button" aria-label="Let's talk" onClick={() => { setOpen(false); useScene.getState().set({ contactOpen: true }); }} className={`group rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors md:px-5 ${pillFill}`}>
               <RollText text="Let's talk" />
-            </TransitionLink>
+            </button>
             <button
               ref={menuBtn}
               type="button"
