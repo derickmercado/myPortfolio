@@ -32,6 +32,28 @@ html.is-loading { overflow: hidden; }
 
 .animate-eq { transform-origin: bottom; }
 
+/* footer smoke: big soft shapes, blurred once, then only moved */
+.smoke {
+  position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.55;
+  will-change: transform; animation: drift 26s ease-in-out infinite alternate;
+}
+.smoke-a { width: 60vw; height: 40vw; left: -10vw; top: 5%; background: radial-gradient(closest-side, #3a3f4c, transparent); }
+.smoke-b { width: 55vw; height: 45vw; right: -15vw; top: 25%; background: radial-gradient(closest-side, #2a2e38, transparent); animation-duration: 32s; animation-direction: alternate-reverse; }
+.smoke-c { width: 40vw; height: 30vw; left: 30vw; bottom: -10%; background: radial-gradient(closest-side, rgba(255,106,43,.16), transparent); animation-duration: 22s; }
+@keyframes drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(6vw, -4vh, 0) scale(1.12); }
+  100% { transform: translate3d(-4vw, 3vh, 0) scale(0.95); }
+}
+
+/* giant wordmark drawn as horizontal stripes */
+.wordmark {
+  font-size: clamp(96px, 24vw, 460px);
+  color: transparent;
+  background: repeating-linear-gradient(to bottom, rgba(242,241,238,.22) 0 2px, transparent 2px 7px);
+  -webkit-background-clip: text; background-clip: text;
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-blur], [data-fade] { opacity: 1 !important; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

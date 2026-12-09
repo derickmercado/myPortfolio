@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { site } from "@/content/site";
 import { useScene } from "@/lib/store";
 import { lenisInstance } from "@/components/SmoothScroll";
@@ -13,33 +14,40 @@ import { prefersReduced } from "@/lib/animations";
 const MENU = [
   { label: "Home", href: "/" },
   { label: "About", href: "/#about" },
+  { label: "Services", href: "/#services" },
   { label: "Work", href: "/#work" },
   { label: "All projects", href: "/projects" },
   { label: "Contact", href: "/#contact" },
 ];
 
-/* Fixed header. Any element marked data-theme="light" under the
-   header flips it to dark-on-light. */
+/* Fixed header. Elements marked data-theme="light" flip it to
+   dark-on-light while they sit under it; data-theme="split" (dark left,
+   light right) keeps the logo light and makes the buttons dark.
+   ScrollTrigger only fires on the change, so scrolling costs nothing. */
 export default function Header() {
   const muted = useScene((s) => s.muted);
   const pathname = usePathname();
-  const [light, setLight] = useState(false);
+  const [theme, setTheme] = useState<"dark" | "light" | "split">("dark");
   const [open, setOpen] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const menuBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const check = () => {
-      const probe = 32; // header centre line
-      const on = Array.from(document.querySelectorAll<HTMLElement>('[data-theme="light"]')).some((el) => {
-        const r = el.getBoundingClientRect();
-        return r.top <= probe && r.bottom >= probe;
-      });
-      setLight(on);
-    };
-    check();
-    addEventListener("scroll", check, { passive: true });
-    return () => removeEventListener("scroll", check);
+    const active = new Map<Element, "light" | "split">();
+    const sync = () => setTheme(active.size ? Array.from(active.values()).pop()! : "dark");
+    const triggers = Array.from(document.querySelectorAll<HTMLElement>("[data-theme]")).map((el) =>
+      ScrollTrigger.create({
+        trigger: el, start: "top 32px", end: "bottom 32px",
+        refreshPriority: -1,   // measure after the pinned sections have added their scroll space
+        onToggle: (self) => {
+          if (self.isActive) active.set(el, el.dataset.theme as "light" | "split"); else active.delete(el);
+          sync();
+        },
+      }),
+    );
+    ScrollTrigger.sort();
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => { triggers.forEach((t) => t.kill()); setTheme("dark"); };
   }, [pathname]);
 
   // menu: stop page scroll, animate links in, Escape closes
@@ -58,7 +66,8 @@ export default function Header() {
     return () => { lenisInstance?.start(); removeEventListener("keydown", key); btn?.focus(); };
   }, [open]);
 
-  const dark = light && !open;
+  const dark = theme !== "dark" && !open;          // buttons
+  const logoDark = theme === "light" && !open;
   const ink = dark ? "text-[#0a0b0f]" : "text-[#f2f1ee]";
   const pillFill = dark ? "bg-[#0a0b0f] text-[#f2f1ee]" : "bg-[#f2f1ee] text-[#0a0b0f]";
   const pillLine = dark ? "border-[#0a0b0f]/40" : "border-[#f2f1ee]/40";
@@ -67,7 +76,7 @@ export default function Header() {
     <>
       <header className={`fixed inset-x-0 top-0 z-[70] transition-colors duration-500 ${ink}`}>
         <div className="flex items-center justify-between px-5 py-4 md:px-10 md:py-6">
-          <TransitionLink href="/" onClick={() => setOpen(false)} className="font-display text-[20px] font-semibold tracking-[-0.04em]" aria-label={`${site.name}, home`}>
+          <TransitionLink href="/" onClick={() => setOpen(false)} className={`font-display text-[20px] font-semibold tracking-[-0.04em] transition-colors duration-500 ${logoDark ? "text-[#0a0b0f]" : "text-[#f2f1ee]"}`} aria-label={`${site.name}, home`}>
             {site.logo}<span className="text-ember">.</span>
           </TransitionLink>
 

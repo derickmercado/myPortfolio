@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "src/app/globals.css"
+        ],
+        "createdAt": "2026-12-09T18:14:25.652Z",
+        "reason": "Claude: decorative aria-hidden striped footer wordmark matching the scanline wordmark in the user's reference recording"
+      }
+    ]
+  }
+}

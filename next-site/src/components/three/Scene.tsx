@@ -1,10 +1,10 @@
 "use client";
 
-import { Suspense, useRef } from "react";
+import { Suspense, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Environment, Lightformer, AdaptiveDpr } from "@react-three/drei";
-import { EffectComposer, Bloom, Noise, Vignette } from "@react-three/postprocessing";
+import { Environment, Lightformer, PerformanceMonitor } from "@react-three/drei";
+import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
 import { canvasOpacity, useScene } from "@/lib/store";
 import Monogram, { MONOGRAM_X } from "./Monogram";
 import Shards from "./Shards";
@@ -52,8 +52,8 @@ function ReadySignal() {
 function Effects() {
   return (
     <EffectComposer multisampling={0}>
-      <Bloom mipmapBlur intensity={1.1} luminanceThreshold={0.55} luminanceSmoothing={0.2} />
-      <Noise opacity={0.05} premultiply />
+      {/* half-resolution bloom: looks the same, a fraction of the cost */}
+      <Bloom mipmapBlur resolutionScale={0.5} intensity={1.1} luminanceThreshold={0.55} luminanceSmoothing={0.2} />
       <Vignette offset={0.25} darkness={0.85} />
     </EffectComposer>
   );
@@ -63,12 +63,16 @@ export default function Scene() {
   const mobile = useScene((s) => s.mobile);
   // stop rendering entirely while the light panel hides the scene
   const visible = useScene((s) => canvasOpacity(s) > 0.01);
+  // resolution steps down on slow machines (and back up when there's headroom)
+  const maxDpr = mobile ? 1.25 : 1.5;
+  const [dpr, setDpr] = useState(maxDpr);
+  const [fx, setFx] = useState(true);
   return (
     <Canvas
       style={{ pointerEvents: "none" }}
       frameloop={visible ? "always" : "never"}
-      dpr={[1, mobile ? 1.5 : 2]}
-      gl={{ antialias: !mobile, powerPreference: "high-performance", alpha: false }}
+      dpr={dpr}
+      gl={{ antialias: false, powerPreference: "high-performance", alpha: false, stencil: false }}
       camera={{ position: [0, 0, 8], fov: 38, near: 0.1, far: 60 }}
       onCreated={({ gl }) => { gl.toneMapping = THREE.ACESFilmicToneMapping; gl.setClearColor("#040508"); }}
     >
@@ -77,7 +81,7 @@ export default function Scene() {
       <directionalLight position={[4, 5, 6]} intensity={0.6} color="#cfd6ff" />
 
       {/* local studio lighting for the glass (no network HDR) */}
-      <Environment resolution={256} frames={1}>
+      <Environment resolution={128} frames={1}>
         <Lightformer form="rect" intensity={3} color="#ffffff" position={[0, 4, -6]} scale={[10, 1.2, 1]} />
         <Lightformer form="rect" intensity={1.6} color="#ff7a3d" position={[-6, -1, 2]} rotation-y={Math.PI / 2} scale={[6, 0.6, 1]} />
         <Lightformer form="rect" intensity={1.2} color="#8aa2ff" position={[6, 1, 2]} rotation-y={-Math.PI / 2} scale={[6, 0.4, 1]} />
@@ -92,8 +96,13 @@ export default function Scene() {
       </Suspense>
 
       <CameraRig />
-      <AdaptiveDpr pixelated={false} />
-      {!mobile && <Effects />}
+      <PerformanceMonitor
+        onDecline={() => setDpr((d) => { const n = Math.max(0.75, d - 0.25); if (n <= 1) setFx(false); return n; })}
+        onIncline={() => setDpr((d) => Math.min(maxDpr, d + 0.25))}
+        flipflops={3}
+        onFallback={() => { setDpr(1); setFx(false); }}
+      />
+      {!mobile && fx && <Effects />}
     </Canvas>
   );
 }

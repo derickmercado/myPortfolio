@@ -30,7 +30,7 @@ export default function Monogram() {
     const data = new SVGLoader().parse(SVG);
     const shapes = data.paths.flatMap((p) => SVGLoader.createShapes(p));
     const geo = new THREE.ExtrudeGeometry(shapes, {
-      depth: 18, bevelEnabled: true, bevelThickness: 2, bevelSize: 1.2, bevelSegments: 3, curveSegments: 24,
+      depth: 18, bevelEnabled: true, bevelThickness: 2, bevelSize: 1.2, bevelSegments: 2, curveSegments: 10,   // kept low: fewer triangles to draw and to hit-test
     });
     geo.center();
     geo.scale(0.0155, -0.0155, 0.0155);   // SVG y points down
@@ -42,12 +42,14 @@ export default function Monogram() {
 
   const lineMatRef = useRef<THREE.LineBasicMaterial>(null);
   const ndc = useRef(new THREE.Vector2());
+  const lastMouse = useRef({ x: 9, y: 9 });
+  const hitRef = useRef(false);
 
   useFrame((state, dt) => {
     const g = group.current;
     const lineMat = lineMatRef.current;
     if (!g || !mesh.current || !lineMat) return;
-    const { mouse, reduced, charge, pointerSeen, mobile, loaded } = useScene.getState();
+    const { mouse, reduced, charge, pointerSeen, mobile, loaded, heroProgress } = useScene.getState();
     const t = state.clock.elapsedTime;
 
     // slow turn + damped tilt toward the mouse
@@ -65,9 +67,14 @@ export default function Monogram() {
     g.position.y = (mobile ? -0.4 : -0.25) + (reduced ? 0 : Math.sin(t * 0.6) * 0.06);
 
     // hover near the lines makes them spark
-    ndc.current.set(mouse.x, mouse.y);
-    state.raycaster.setFromCamera(ndc.current, state.camera);
-    const hit = pointerSeen && state.raycaster.intersectObject(mesh.current, false).length > 0;
+    // (hit-test only when the mouse actually moved, and only while the hero is in view)
+    if (pointerSeen && !mobile && heroProgress < 0.9 && (mouse.x !== lastMouse.current.x || mouse.y !== lastMouse.current.y)) {
+      lastMouse.current = { x: mouse.x, y: mouse.y };
+      ndc.current.set(mouse.x, mouse.y);
+      state.raycaster.setFromCamera(ndc.current, state.camera);
+      hitRef.current = state.raycaster.intersectObject(mesh.current, false).length > 0;
+    }
+    const hit = hitRef.current;
     spark.current += ((hit ? 1 : 0) - spark.current) * (1 - Math.exp(-dt * 6));
 
     const s = Math.max(spark.current, charge * 0.8);
@@ -79,19 +86,9 @@ export default function Monogram() {
   return (
     <group ref={group}>
       <mesh ref={mesh} geometry={geometry}>
-        <meshPhysicalMaterial
-          color="#0b0d14"
-          roughness={0.12}
-          metalness={0.1}
-          transmission={1}
-          thickness={1.2}
-          ior={1.45}
-          clearcoat={1}
-          clearcoatRoughness={0.1}
-          attenuationColor="#1a1f2e"
-          attenuationDistance={2}
-          envMapIntensity={1.4}
-        />
+        {/* dark polished glass look without real transmission
+            (transmission renders the whole scene a second time every frame) */}
+        <meshStandardMaterial color="#0b0d14" roughness={0.14} metalness={0.92} envMapIntensity={1.3} />
       </mesh>
       <lineSegments ref={lines} geometry={edges}>
         <lineBasicMaterial ref={lineMatRef} color={EDGE} transparent opacity={0.4} toneMapped={false} />

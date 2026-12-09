@@ -41,7 +41,7 @@ export default function Hero() {
           {holdHint}
         </p>
 
-        <aside data-fade className="ml-auto w-full max-w-[300px] rounded-xl border border-white/10 bg-white/[0.03] p-4 opacity-0 backdrop-blur-md">
+        <aside data-fade className="ml-auto w-full max-w-[300px] rounded-xl border border-white/10 bg-[#0b0d13]/80 p-4 opacity-0">
           <div className="flex items-center gap-3">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-white/15 text-ember" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
