@@ -57,10 +57,42 @@
     }).join('');
   })();
 
+  /* ── projects carousel: arrows page through the track ── */
+  qsa('[data-carousel]').forEach(function (box) {
+    var track = box.querySelector('[data-projects]');
+    var prev = box.querySelector('[data-prev]'), next = box.querySelector('[data-next]');
+    if (!track || !prev || !next) return;
+    function step() {
+      var card = track.firstElementChild;
+      var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      if (!card) return track.clientWidth;
+      // move by as many whole cards as fit on screen
+      var w = card.getBoundingClientRect().width + gap;
+      return Math.max(1, Math.floor((track.clientWidth + gap) / w)) * w;
+    }
+    function update() {
+      var max = track.scrollWidth - track.clientWidth - 2;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= max;
+    }
+    prev.addEventListener('click', function () { track.scrollBy({ left: -step(), behavior: reduced ? 'auto' : 'smooth' }); });
+    next.addEventListener('click', function () { track.scrollBy({ left: step(), behavior: reduced ? 'auto' : 'smooth' }); });
+    track.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); next.click(); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); prev.click(); }
+    });
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  });
+
   /* ── stagger siblings so lists cascade in ───────────── */
   ['.entries', '.projects', '.skills', '.record'].forEach(function (sel) {
     qsa(sel).forEach(function (list) {
-      qsa(':scope > .reveal', list).forEach(function (el, i) { el.dataset.d = i * 1.5; });
+      qsa(':scope > .reveal', list).forEach(function (el, i) {
+        // carousel cards reveal as they scroll in, so restart the stagger per screenful
+        el.dataset.d = (list.matches('.projects') ? i % 3 : i) * 1.5;
+      });
     });
   });
 

@@ -30,7 +30,7 @@
   if (!sections.length || !('IntersectionObserver' in window)) return;
 
   // the card he hovers above in each section (same order as the sections)
-  var PERCH = ['.hero__actions .btn:last-child', '.entries > .entry', '.projects > .proj',
+  var PERCH = ['.hero__actions .btn:last-child', '.projects > .proj', '.entries > .entry',
                '.skills > .skills__row', '.record', '.contact'];
 
   function store(get, val) {

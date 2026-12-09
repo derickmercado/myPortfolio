@@ -29,8 +29,8 @@
     <a class="logo" href="#top">DerickM<span>.</span></a>
     <nav class="nav" id="site-nav" aria-label="Sections">
       <a href="#top">Home</a>
-      <a href="#work">Work</a>
       <a href="#systems">Projects</a>
+      <a href="#work">Work</a>
       <a href="#skills">Skills</a>
       <a href="#record">Education</a>
       <a href="#contact">Contact</a>
@@ -92,8 +92,25 @@
     </div>
   </section>
 
+  <!-- ─────────────── SYSTEMS ─────────────── -->
+  <section class="sec" id="systems" data-guide="First, these are systems I've actually built for real clients.">
+    <h2 class="sec__title"><span class="sec__kicker">Projects</span><span class="sr-only">: </span><span class="sec__name">systems I've built</span></h2>
+
+    <!-- Cards come from data/projects.js (rendered by script.js) -->
+    <div class="carousel" data-carousel>
+      <button type="button" class="carousel__btn carousel__btn--prev" aria-label="Previous project" data-prev>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="projects" data-projects tabindex="0" aria-label="Projects, scroll sideways"></div>
+      <button type="button" class="carousel__btn carousel__btn--next" aria-label="Next project" data-next>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+    <noscript><p class="proj__note">Turn on JavaScript to see the project cards.</p></noscript>
+  </section>
+
   <!-- ─────────────── WORK ─────────────── -->
-  <section class="sec" id="work" data-guide="First, here's where I've worked.">
+  <section class="sec" id="work" data-guide="Next, here's where I've worked.">
     <h2 class="sec__title"><span class="sec__kicker">Experience</span><span class="sr-only">: </span><span class="sec__name">where I've worked</span></h2>
 
     <ol class="entries">
@@ -142,15 +159,6 @@
         <p class="entry__date">Jan — Sep 2022</p>
       </li>
     </ol>
-  </section>
-
-  <!-- ─────────────── SYSTEMS ─────────────── -->
-  <section class="sec" id="systems" data-guide="These are systems I've actually built for real clients.">
-    <h2 class="sec__title"><span class="sec__kicker">Projects</span><span class="sr-only">: </span><span class="sec__name">systems I've built</span></h2>
-
-    <!-- Cards come from data/projects.js (rendered by script.js) -->
-    <div class="projects" data-projects></div>
-    <noscript><p class="proj__note">Turn on JavaScript to see the project cards.</p></noscript>
   </section>
 
   <!-- ─────────────── SKILLS ─────────────── -->
