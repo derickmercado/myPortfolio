@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: #040508;
+  --color-paper: #f2f1ee;
+  --color-ember: #ff6a2b;
+  --font-display: var(--ff-display), "Inter Tight", system-ui, sans-serif;
+  --font-sans: var(--ff-body), "Inter", system-ui, sans-serif;
+  --font-mono: var(--ff-mono), ui-monospace, monospace;
+  --animate-eq: eq 0.9s ease-in-out infinite alternate;
+  @keyframes eq {
+    from { transform: scaleY(0.3); }
+    to { transform: scaleY(1); }
+  }
+}
+
+html { background: #040508; color: #f2f1ee; }
+body { font-family: var(--font-sans); min-height: 100svh; overscroll-behavior: none; overflow-x: clip; }
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* text that reveals itself stays hidden until its animation sets it up */
+[data-blur] { opacity: 0; }
+html.is-loading { overflow: hidden; }
+
+::selection { background: #ff6a2b; color: #040508; }
+
+:focus-visible { outline: 2px solid #ff6a2b; outline-offset: 3px; }
+
+.animate-eq { transform-origin: bottom; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-blur], [data-fade] { opacity: 1 !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
