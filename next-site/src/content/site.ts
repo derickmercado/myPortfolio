@@ -40,7 +40,7 @@ export const site = {
       text: "Payroll, HR and attendance built around the rules a business already follows, across every branch it runs.",
       deliver: ["13th month pay (PD 851 / DOLE)", "Attendance & timesheets", "Payroll ledger with adjustments", "User & manager handover guides"],
       project: "Ongkoleyt",
-      image: "",
+      image: "/projects/ongkoleyt.jpg",
     },
     {
       title: "Billing & operations",
@@ -125,7 +125,7 @@ export const site = {
     {
       title: "Ongkoleyt",
       line: "Multi-branch HR & payroll system",
-      image: "",
+      image: "/projects/ongkoleyt.jpg",
       href: "",
     },
   ],

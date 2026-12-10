@@ -9,6 +9,7 @@ import { useScene } from "@/lib/store";
 import { lenisInstance } from "@/components/SmoothScroll";
 import TransitionLink from "@/components/transition/TransitionLink";
 import { RollText } from "@/components/ui/RollLink";
+import SocialLinks from "@/components/ui/SocialLinks";
 import { prefersReduced } from "@/lib/animations";
 
 const MENU = [
@@ -135,6 +136,7 @@ export default function Header() {
               ))}
             </ul>
           </nav>
+          <SocialLinks className="mt-8" />
         </div>
       )}
     </>

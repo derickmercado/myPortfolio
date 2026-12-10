@@ -8,6 +8,7 @@ import { site } from "@/content/site";
 import { blurReveal, prefersReduced } from "@/lib/animations";
 import { useScene } from "@/lib/store";
 import Magnetic from "@/components/ui/Magnetic";
+import SocialLinks from "@/components/ui/SocialLinks";
 import { RollText } from "@/components/ui/RollLink";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -30,9 +31,8 @@ export default function Footer() {
     { scope: root },
   );
 
-  const { kicker, heading, button, socials, wordmark } = site.contact;
+  const { kicker, heading, button, wordmark } = site.contact;
   const mail = `mailto:${site.email}`;
-  const links = socials.filter((s) => s.href);
 
   return (
     <footer ref={root} id="contact" className="relative overflow-hidden bg-[#050608] text-[#f2f1ee]">
@@ -69,15 +69,7 @@ export default function Footer() {
           </div>
           <div>
             <p>Elsewhere</p>
-            <ul className="mt-3 flex gap-5">
-              {links.map((s) => (
-                <li key={s.label}>
-                  <a href={s.href} target="_blank" rel="noopener" aria-label={s.label} className="group text-white/85 hover:text-white">
-                    <RollText text={s.label} />
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <SocialLinks className="mt-3 normal-case tracking-normal" />
           </div>
           <div>
             <p>Based in</p>
