@@ -10,7 +10,6 @@ import { lenisInstance } from "@/components/SmoothScroll";
 import TransitionLink from "@/components/transition/TransitionLink";
 import { RollText } from "@/components/ui/RollLink";
 import SocialLinks from "@/components/ui/SocialLinks";
-import TourButton from "@/components/guide/TourButton";
 import { prefersReduced } from "@/lib/animations";
 
 const MENU = [
@@ -137,10 +136,7 @@ export default function Header() {
               ))}
             </ul>
           </nav>
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <TourButton onStarted={() => setOpen(false)} />
-            <SocialLinks />
-          </div>
+          <SocialLinks className="mt-8" />
         </div>
       )}
     </>

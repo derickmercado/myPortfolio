@@ -6,7 +6,6 @@ import { useGSAP } from "@gsap/react";
 import { site } from "@/content/site";
 import { blurReveal, prefersReduced } from "@/lib/animations";
 import { useScene } from "@/lib/store";
-import TourButton from "@/components/guide/TourButton";
 
 gsap.registerPlugin(useGSAP);
 
@@ -35,10 +34,6 @@ export default function Hero() {
           <span key={line} data-blur className="block">{line}</span>
         ))}
       </h1>
-
-      <div data-fade className="mt-8 opacity-0">
-        <TourButton />
-      </div>
 
       <div className="flex items-end justify-between gap-6">
         <p data-fade className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/55 opacity-0 max-md:hidden">

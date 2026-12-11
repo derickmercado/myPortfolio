@@ -19,12 +19,6 @@ type SceneState = {
   loaded: boolean;                   // preloader finished
   muted: boolean;
   contactOpen: boolean;              // the "Let's talk" drawer
-
-  /* guided tour (see content/guide.ts) */
-  tourActive: boolean;
-  tourStop: number;                            // index into guide.stops
-  tourPhase: "travelling" | "speaking" | "waiting";
-  tourTarget: { x: number; y: number } | null; // his centre, in CSS pixels
   reduced: boolean;                  // prefers-reduced-motion
   mobile: boolean;                   // < 768px
   set: (p: Partial<SceneState>) => void;
@@ -46,10 +40,6 @@ export const useScene = create<SceneState>((set) => ({
   loaded: false,
   muted: true,
   contactOpen: false,
-  tourActive: false,
-  tourStop: 0,
-  tourPhase: "travelling",
-  tourTarget: null,
   reduced: false,
   mobile: false,
   set: (p) => set(p),
