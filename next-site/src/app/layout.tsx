@@ -7,6 +7,7 @@ import Header from "@/components/Header";
 import Preloader from "@/components/Preloader";
 import ContactDrawer from "@/components/ContactDrawer";
 import TransitionProvider from "@/components/transition/TransitionProvider";
+import GuideRoot from "@/components/guide/GuideRoot";
 
 const display = Inter_Tight({ variable: "--ff-display", subsets: ["latin"], weight: ["400", "500", "600"] });
 const body = Inter({ variable: "--ff-body", subsets: ["latin"] });
@@ -27,6 +28,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <TransitionProvider>
           <Header />
           {children}
+          {/* the tour guide: inside the provider so he can change pages */}
+          <GuideRoot />
         </TransitionProvider>
         <ContactDrawer />
         <Preloader />
